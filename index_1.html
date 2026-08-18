@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Skills Vault</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-border: #262c36;
+    --accent: #2ea043;
+    --accent-hover: #3fb950;
+    --text: #e6edf3;
+    --muted: #8b949e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ---- Password gate ---- */
+  #gate {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    z-index: 100;
+    padding: 24px;
+  }
+  #gate .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 40px 32px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  #gate .ball { font-size: 44px; margin-bottom: 8px; }
+  #gate h1 { font-size: 20px; margin: 0 0 6px; }
+  #gate p { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+  #gate input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    background: #0d1117;
+    color: var(--text);
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  #gate button {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #gate button:hover { background: var(--accent-hover); }
+  #gateError { color: #f85149; font-size: 13px; margin-top: 10px; min-height: 16px; }
+
+  /* ---- Main site ---- */
+  #site { display: none; }
+  header {
+    padding: 28px 20px 18px;
+    text-align: center;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 18px 16px 4px;
+  }
+  .filters button {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .filters button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    font-weight: 600;
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 22px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .card .meta {
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .card .meta .cat {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-hover);
+    font-weight: 700;
+  }
+  .card .meta .title {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .embed-wrap { background: #000; min-height: 200px; display:flex; align-items:center; justify-content:center; }
+  .embed-wrap iframe, .embed-wrap blockquote { width: 100%; }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 60px 20px;
+    line-height: 1.7;
+  }
+  .empty code {
+    background: var(--panel);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 30px 20px 40px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ PASSWORD GATE ============ -->
+<div id="gate">
+  <div class="card">
+    <div class="ball">⚽</div>
+    <h1>Football Skills Vault</h1>
+    <p>Enter the password to view the collection.</p>
+    <input type="password" id="pw" placeholder="Password" autocomplete="off">
+    <button onclick="checkPassword()">Enter</button>
+    <div id="gateError"></div>
+  </div>
+</div>
+
+<!-- ============ MAIN SITE ============ -->
+<div id="site">
+  <header>
+    <h1>⚽ Football Skills Vault</h1>
+    <p>A private collection of the best football skills reels &amp; tips</p>
+  </header>
+
+  <div class="filters" id="filters"></div>
+
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="emptyState" style="display:none;">
+      No reels added yet.<br><br>
+      Add entries to the <code>REELS</code> list at the top of the page's script, then refresh.
+    </div>
+  </main>
+
+  <footer>Private family site &middot; not affiliated with Instagram</footer>
+</div>
+
+<script>
+  /* =========================================================
+     1) SET YOUR PASSWORD HERE
+     ========================================================= */
+  const SITE_PASSWORD = "N0l@n010518";
+
+  /* =========================================================
+     2) ADD YOUR SAVED REELS HERE
+     Paste each Instagram reel/post URL (e.g.
+     https://www.instagram.com/reel/XXXXXXXXX/) along with an
+     optional category and short title.
+     ========================================================= */
+  const REELS = [
+    {
+      url: "https://www.instagram.com/reel/DbyWwj3Ikkd/",
+      category: "",
+      title: ""
+    },
+    {
+      url: "https://www.instagram.com/reel/Dbq4_kwRVLD/",
+      category: "",
+      title: ""
+    },
+    {
+      url: "https://www.instagram.com/reel/DboU-eIRQw5/",
+      category: "",
+      title: ""
+    },
+    {
+      url: "https://www.instagram.com/reel/Dbq53K7t8zG/",
+      category: "",
+      title: ""
+    },
+  ];
+
+  /* ========================================================= */
+
+  function checkPassword() {
+    const val = document.getElementById('pw').value;
+    const err = document.getElementById('gateError');
+    if (val === SITE_PASSWORD) {
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('site').style.display = 'block';
+      loadInstagramEmbedScript();
+    } else {
+      err.textContent = "Incorrect password — try again.";
+    }
+  }
+  document.getElementById('pw').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') checkPassword();
+  });
+
+  function loadInstagramEmbedScript() {
+    if (document.getElementById('ig-embed-script')) {
+      if (window.instgrm) window.instgrm.Embeds.process();
+      return;
+    }
+    const s = document.createElement('script');
+    s.id = 'ig-embed-script';
+    s.async = true;
+    s.src = 'https://www.instagram.com/embed.js';
+    s.onload = function() { if (window.instgrm) window.instgrm.Embeds.process(); };
+    document.body.appendChild(s);
+  }
+
+  function renderFilters() {
+    const cats = Array.from(new Set(REELS.map(r => r.category).filter(Boolean)));
+    const wrap = document.getElementById('filters');
+    if (cats.length === 0) { wrap.style.display = 'none'; return; }
+    const all = document.createElement('button');
+    all.textContent = 'All';
+    all.className = 'active';
+    all.onclick = () => setFilter('All', all);
+    wrap.appendChild(all);
+    cats.forEach(cat => {
+      const b = document.createElement('button');
+      b.textContent = cat;
+      b.onclick = () => setFilter(cat, b);
+      wrap.appendChild(b);
+    });
+  }
+
+  function setFilter(cat, btn) {
+    document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.card').forEach(card => {
+      card.style.display = (cat === 'All' || card.dataset.category === cat) ? '' : 'none';
+    });
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('grid');
+    const emptyState = document.getElementById('emptyState');
+    if (REELS.length === 0) {
+      emptyState.style.display = 'block';
+      return;
+    }
+    REELS.forEach(r => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.category = r.category || '';
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.innerHTML = `<span class="cat">${r.category || ''}</span><span class="title">${r.title || ''}</span>`;
+
+      const cleanUrl = r.url.replace(/\/?$/, '/');
+      const embedWrap = document.createElement('div');
+      embedWrap.className = 'embed-wrap';
+      embedWrap.innerHTML = `
+        <iframe src="${cleanUrl}embed/captioned/"
+          width="100%" height="600" frameborder="0" scrolling="no"
+          allowtransparency="true" allow="encrypted-media"
+          style="border:none; overflow:hidden;">
+        </iframe>
+        <div style="display:none;" class="fallback-link">
+          <a href="${cleanUrl}" target="_blank" rel="noopener" style="color:#8b949e; font-size:13px; padding:20px; display:block; text-align:center;">
+            Can't see the video? Open it on Instagram →
+          </a>
+        </div>`;
+
+      card.appendChild(meta);
+      card.appendChild(embedWrap);
+      grid.appendChild(card);
+    });
+  }
+
+  renderFilters();
+  renderGrid();
+</script>
+
+</body>
+</html>
